@@ -5,6 +5,10 @@
 </head>
 <body style="font-family: -apple-system, sans-serif; color: #1e293b; margin: 0; padding: 24px; background: #f5f3ef;">
     <div style="max-width: 640px; margin: 0 auto; background: #ffffff; border-radius: 12px; padding: 24px; border: 1px solid #ebe8e3;">
+        @isset($probe)
+            @include('error-monitor::mail.probe-notice', ['probe' => $probe])
+        @endisset
+
         <h1 style="font-size: 18px; margin: 0 0 16px;">
             {{ $error->occurrences > 1 ? 'Repeated' : 'New' }} error: {{ class_basename($error->exception_class) }}
         </h1>

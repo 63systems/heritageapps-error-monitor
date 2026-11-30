@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace HeritageApps\ErrorMonitor\Mail;
 
 use HeritageApps\ErrorMonitor\Models\SystemError;
+use HeritageApps\ErrorMonitor\Support\ProbeAssessor;
 use Illuminate\Mail\Mailable;
 
 /**
@@ -22,15 +23,19 @@ class SystemErrorMail extends Mailable
 
     public function build(): self
     {
+        $probe = app(ProbeAssessor::class)->assess($this->error);
+
         $subject = '['.config('app.name').'] '
             .($this->error->occurrences > 1 ? 'Repeated' : 'New')
-            .' error: '.class_basename($this->error->exception_class);
+            .' error: '.class_basename($this->error->exception_class)
+            .($probe !== null ? ' (possible automated probe)' : '');
 
         return $this
             ->subject($subject)
             ->view('error-monitor::mail.system-error', [
                 'error' => $this->error,
                 'analysis' => $this->analysis,
+                'probe' => $probe,
             ]);
     }
 }

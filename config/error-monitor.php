@@ -68,4 +68,26 @@ return [
         'timeout' => (int) env('ERROR_MONITOR_OPENAI_TIMEOUT', 30),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Probe Detection
+    |--------------------------------------------------------------------------
+    | Annotates an alert with "possible automated probe" when an allowlisted
+    | exception arrives as an unauthenticated burst. It never suppresses,
+    | delays or re-routes an alert: the email is sent and recorded exactly as
+    | normal. Keep the allowlist narrow - only exception types that a crafted
+    | request can trigger but ordinary use of a working page cannot.
+    */
+    'probe_detection' => [
+        'enabled' => env('ERROR_MONITOR_PROBE_DETECTION_ENABLED', true),
+
+        'exceptions' => [
+            \Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException::class,
+        ],
+
+        'min_occurrences' => 3,
+
+        'window_seconds' => 10,
+    ],
+
 ];
