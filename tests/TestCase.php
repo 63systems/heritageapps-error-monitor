@@ -19,5 +19,6 @@ abstract class TestCase extends Orchestra
         $app['config']->set('app.name', 'TestApp');
         $app['config']->set('error-monitor.recipients', ['owner@example.test']);
         $app['config']->set('error-monitor.ai_analysis_enabled', false);
+        $app['config']->set('multitenancy.current_tenant_container_key', 'currentTenant');
     }
 }

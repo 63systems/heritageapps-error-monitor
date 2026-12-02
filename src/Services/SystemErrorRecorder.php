@@ -6,6 +6,7 @@ namespace HeritageApps\ErrorMonitor\Services;
 
 use HeritageApps\ErrorMonitor\Jobs\AnalyzeAndNotifySystemErrorJob;
 use HeritageApps\ErrorMonitor\Support\ErrorFingerprint;
+use HeritageApps\ErrorMonitor\Support\ProbeAssessor;
 use HeritageApps\ErrorMonitor\Support\TransientFaultAssessor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -72,7 +73,9 @@ final class SystemErrorRecorder
             return;
         }
 
-        if (app(TransientFaultAssessor::class)->isTransient($e)) {
+        app(ProbeAssessor::class)->noteOccurrence($e::class, $fingerprint, auth()->id());
+
+        if (app(TransientFaultAssessor::class)->shouldSuppressAlert($e, $fingerprint)) {
             return;
         }
 

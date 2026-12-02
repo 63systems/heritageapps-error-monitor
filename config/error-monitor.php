@@ -87,7 +87,7 @@ return [
 
         'min_occurrences' => 3,
 
-        'window_seconds' => 10,
+        'window_seconds' => 3,
     ],
 
     /*
@@ -106,6 +106,13 @@ return [
         'phrases' => [
             'the database system is starting up',
         ],
+
+        // Occurrences closer together than this belong to one episode.
+        'episode_gap_seconds' => 120,
+
+        // An episode that lasts this long is no longer treated as self-healing
+        // and alerts as normal.
+        'persist_minutes' => 10,
     ],
 
 ];
