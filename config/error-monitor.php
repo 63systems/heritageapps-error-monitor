@@ -90,4 +90,22 @@ return [
         'window_seconds' => 10,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Transient Faults
+    |--------------------------------------------------------------------------
+    | Database exceptions whose message contains one of these phrases are still
+    | recorded but do not send an alert email. Use only exact server messages
+    | for short, self-healing states. The first covers Postgres restarting
+    | after an unattended upgrade. Never add a generic phrase such as
+    | "connection refused", which would also hide a real outage.
+    */
+    'transient_faults' => [
+        'enabled' => env('ERROR_MONITOR_TRANSIENT_FAULTS_ENABLED', true),
+
+        'phrases' => [
+            'the database system is starting up',
+        ],
+    ],
+
 ];

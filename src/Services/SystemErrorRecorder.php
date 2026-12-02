@@ -6,6 +6,7 @@ namespace HeritageApps\ErrorMonitor\Services;
 
 use HeritageApps\ErrorMonitor\Jobs\AnalyzeAndNotifySystemErrorJob;
 use HeritageApps\ErrorMonitor\Support\ErrorFingerprint;
+use HeritageApps\ErrorMonitor\Support\TransientFaultAssessor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +69,10 @@ final class SystemErrorRecorder
         );
 
         if (! $row) {
+            return;
+        }
+
+        if (app(TransientFaultAssessor::class)->isTransient($e)) {
             return;
         }
 
