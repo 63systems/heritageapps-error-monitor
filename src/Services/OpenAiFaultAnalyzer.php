@@ -40,13 +40,10 @@ class OpenAiFaultAnalyzer implements ErrorAnalyzer
                     'Authorization' => 'Bearer '.config('error-monitor.openai.key'),
                     'Content-Type' => 'application/json',
                 ])
-                ->post('https://api.openai.com/v1/chat/completions', [
-                    'model' => config('error-monitor.openai.model', 'gpt-4o-mini'),
-                    'messages' => [
-                        ['role' => 'user', 'content' => $prompt],
-                    ],
-                    'max_tokens' => 800,
-                ]);
+                ->post('https://api.openai.com/v1/chat/completions', $this->completionParameters(
+                    (string) config('error-monitor.openai.model', 'gpt-6-luna'),
+                    $prompt,
+                ));
         } catch (Throwable $e) {
             Log::error('OpenAiFaultAnalyzer: request failed', ['error' => $e->getMessage()]);
 
@@ -63,6 +60,36 @@ class OpenAiFaultAnalyzer implements ErrorAnalyzer
         }
 
         return $response->json('choices.0.message.content');
+    }
+
+    /**
+     * GPT-5, GPT-6 and o-series models reject max_tokens; they take
+     * max_completion_tokens and an optional reasoning_effort instead.
+     *
+     * @return array<string, mixed>
+     */
+    private function completionParameters(string $model, string $prompt): array
+    {
+        $payload = [
+            'model' => $model,
+            'messages' => [
+                ['role' => 'user', 'content' => $prompt],
+            ],
+        ];
+
+        if (preg_match('/^(o[1-9]|gpt-([5-9]|\d{2,}))/', $model) !== 1) {
+            return $payload + ['max_tokens' => 800];
+        }
+
+        $payload['max_completion_tokens'] = 2000;
+
+        $effort = config('error-monitor.openai.reasoning_effort');
+
+        if (is_string($effort) && $effort !== '') {
+            $payload['reasoning_effort'] = $effort;
+        }
+
+        return $payload;
     }
 
     private function buildPrompt(SystemError $error): string

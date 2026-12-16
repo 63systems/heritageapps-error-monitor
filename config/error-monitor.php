@@ -64,7 +64,9 @@ return [
     */
     'openai' => [
         'key' => env('OPENAI_API_KEY'),
-        'model' => env('ERROR_MONITOR_OPENAI_MODEL', 'gpt-4o-mini'),
+        'model' => env('ERROR_MONITOR_OPENAI_MODEL', 'gpt-6-luna'),
+        // Reasoning models only (GPT-5, GPT-6, o-series): none, low, medium, high.
+        'reasoning_effort' => env('ERROR_MONITOR_OPENAI_REASONING_EFFORT', 'none'),
         'timeout' => (int) env('ERROR_MONITOR_OPENAI_TIMEOUT', 30),
     ],
 
